@@ -1,0 +1,19 @@
+# never commit credentials
+*.pem
+.ossconfig
+.ossutilconfig
+ecs_secrets/
+secrets/
+**/kubeconfig*
+
+# build/runtime noise
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.log
+
+# local artifacts that are regenerated
+artifacts/avail*.json
+artifacts/stage0_checks.jsonl
+logs/prompt
