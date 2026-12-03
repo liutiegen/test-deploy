@@ -68,17 +68,22 @@ def run_lm_eval(arm: str, out_dir: Path, tasks: list[str],
         LOG.error("cannot build local task defs for %s -- eval would hit the Hub",
                   unusable)
 
-    groups: dict[int, list[str]] = {}
-    for t in tasks:
-        groups.setdefault(EVAL_FEWSHOT.get(t, 0), []).append(t)
-
+    # One invocation per task, not per few-shot group. Each task's generated
+    # yaml sits in its own directory because helper modules collide by name
+    # (`utils.process_docs` exists in more than one task with different bodies),
+    # and --include_path has to name that directory. A group spanning two tasks
+    # cannot point at both, so tasks are the unit of invocation here; the
+    # few-shot grouping that mattered earlier still holds inside each task.
     rc_all = 0
-    for shots, group in sorted(groups.items()):
+    for t in tasks:
+        shots = EVAL_FEWSHOT.get(t, 0)
+        group = [t]
+        task_dir = Path(built.get(t, "")).parent
         argv = [sys.executable, "-m", "lm_eval",
                 "run",
-                # custom task defs live here; lm-eval also resolves !function
-                # helpers relative to each task yaml
-                "--include_path", local_tasks.OUT_DIR,
+                # per-task dir: lm-eval resolves !function helpers relative to
+                # the yaml, and two tasks both ship a `utils.py`
+                "--include_path", str(task_dir),
                 "--model", "local-completions",
                 "--model_args",
                 f"model={MODEL_NAME},base_url={base_url}/v1/completions,"

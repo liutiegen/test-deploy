@@ -192,12 +192,18 @@ def build(tasks: list[str] | None = None) -> dict[str, str]:
             written[t] = "upstream task yaml not found in lm-eval install"
             continue
         text, src_yaml = up
-        dst = OUT_DIR / f"{t}.yaml"
+        # One directory per task. `!function utils.process_docs` in hellaswag and
+        # `!function utils.process_docs` in another task are different files with
+        # the same name; flattening them into one dir made lm-eval import the
+        # wrong utils.py and fail with "has no function 'process_docs'".
+        task_dir = OUT_DIR / t
+        task_dir.mkdir(parents=True, exist_ok=True)
+        dst = task_dir / f"{t}.yaml"
         dst.write_text(_rewrite(text, arrow, t, src_yaml), encoding="utf-8")
-        # `!function preprocess_winogrande.doc_to_text` resolves relative to the
-        # yaml's own directory, so the helper module has to sit beside the copy.
+        # `!function utils.process_docs` resolves relative to the yaml's own
+        # directory, so the helper modules have to sit beside the copy.
         for helper in src_yaml.parent.glob("*.py"):
-            shutil.copyfile(helper, OUT_DIR / helper.name)
+            shutil.copyfile(helper, task_dir / helper.name)
         written[t] = str(dst)
         LOG.info("%s -> %s (%s)", t, arrow.name, dst)
     return written
