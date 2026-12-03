@@ -61,6 +61,8 @@ MODEL_BUCKET_PREFIX = MODEL_PREFIX
 BENCH_BUCKET = "test-llm-compressor"
 BENCH_PREFIX = "benchmark_hf_cache/ds_cache"
 MOUNT_BENCH = "/bench_cache"
+# the bench PV mounts the bucket root, so the ds_cache dir is one level in
+MOUNT_BENCH_CACHE = f"{MOUNT_BENCH}/{BENCH_PREFIX}"
 
 # ---------------------------------------------------------------- output layout
 OUTPUT_PREFIX = "output"
@@ -172,22 +174,21 @@ BASE_IMAGE_TARGET_REPO = "test"      # ACR repo the subscription rule writes to
 # ---------------------------------------------------------------- k8s
 K8S_NAMESPACE = "deploy"
 STORAGE_CLASS = "dm-oss"
-# GPU fleet. Both are 1x NVIDIA A10 24 GB (sm86) and both are Offered+Available
-# in cn-shanghai-m (verified 2026-12-03). Two entries so one selling out does not
-# stall the run -- the ESS picks whichever has stock.
-#   ecs.gn7i-c16g1.4xlarge  16 vCPU / 60 GiB / 10.18 CNY/h  (preferred:
-#                           12 vCPUs go to the server, 4 stay for lm-eval)
-#   ecs.gn7i-c8g1.2xlarge    8 vCPU / 30 GiB              (fallback: tighter RAM,
-#                           the server runs with a smaller KV pool)
-# NOTE: ecs.gn7t-c16g1.4xlarge is NOT offered in cn-shanghai-m, so it must not be
-# listed here -- an unoffered type makes the ESS skip the whole pool in some
-# failure modes instead of falling through to the type that has stock.
-GPU_INSTANCE_TYPE = "ecs.gn7i-c16g1.4xlarge"
-GPU_INSTANCE_TYPES = ["ecs.gn7i-c16g1.4xlarge", "ecs.gn7i-c8g1.2xlarge"]
-# cn-shanghai-m is chosen over -l: gn7i (the cheaper, higher-CPU-ratio card) has
-# stock there, and l only has gn7t at 11.75 CNY/h. Both are A10/sm86, so the
-# fusion question is identical either way.
-NODE_ZONE = "cn-shanghai-m"
+# GPU fleet. Every entry is 1x NVIDIA A10 24 GB (sm86), so the fusion question
+# is identical across them -- only CPU:GPU ratio, RAM and price differ.
+#   ecs.gn7t-c16g1.4xlarge  16 vCPU / 94 GiB / 11.75 CNY/h   (chosen)
+#   ecs.gn7i-c16g1.4xlarge  16 vCPU / 60 GiB / 10.18 CNY/h   (cheaper, if stocked)
+# Two entries so one selling out does not stall the run.
+#
+# ZONE CHOICE, and it moved once during the run: stage0 first found A10 stock in
+# cn-shanghai-m (gn7i), but by the time the pool was created that stock was gone
+# -- cn-shanghai GPU availability changes within the hour. cn-shanghai-l and -n
+# still had gn7t, which is the same A10, so -l is used. Re-checked immediately
+# before pool creation in scripts/stage3a_cluster.sh rather than trusted from a
+# written-down result.
+GPU_INSTANCE_TYPE = "ecs.gn7t-c16g1.4xlarge"
+GPU_INSTANCE_TYPES = ["ecs.gn7t-c16g1.4xlarge"]
+NODE_ZONE = "cn-shanghai-l"
 CPU_INSTANCE_TYPE = "ecs.u1-c1m4.xlarge"          # image-pull / upload node
 CLUSTER_NAME = "dm-deploy-cluster"
 VPC_NAME = "dm-deploy-vpc"

@@ -34,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.config import (BENCH_PREFIX, EVAL_TASKS, MOUNT_BENCH,  # noqa: E402
+from common.config import (BENCH_PREFIX, EVAL_TASKS, MOUNT_BENCH_CACHE,  # noqa: E402
                           MOUNT_INPUT, MOUNT_OUTPUT, MODEL_BUCKET_PREFIX,
                           MODEL_DIR, MODEL_NAME)
 from common.io_utils import Checklist, get_logger, write_json_atomic  # noqa: E402
@@ -103,7 +103,7 @@ def check_model(ck: Checklist) -> dict:
 
 
 def check_datasets(ck: Checklist) -> dict:
-    root = Path(MOUNT_BENCH)
+    root = Path(MOUNT_BENCH_CACHE)
     if not ck.check("bench cache dir exists", root.is_dir(), str(root)):
         return {}
     found = {}
@@ -145,7 +145,7 @@ def main() -> int:
     out_dir = Path(os.environ.get("OUT_DIR", "/output"))
     ck = Checklist("stage3-preflight",
                    out_dir / "checklists" / "preflight.json")
-    LOG.info("preflight: model=%s bench=%s", MODEL_DIR, MOUNT_BENCH)
+    LOG.info("preflight: model=%s bench=%s", MODEL_DIR, MOUNT_BENCH_CACHE)
 
     model = check_model(ck)
     ds = check_datasets(ck)

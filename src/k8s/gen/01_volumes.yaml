@@ -22,7 +22,7 @@ spec:
       fuseType: ossfs
       bucket: bucket-training
       region: cn-shanghai
-      path: Qwen2.5-7B-Instruct
+      path: /
       # bucket and cluster are both cn-shanghai -> internal endpoint. The public
       # one would push every weight read over the internet.
       url: "https://oss-cn-shanghai-internal.aliyuncs.com"
@@ -55,7 +55,7 @@ spec:
       fuseType: ossfs
       bucket: bucket-deploy
       region: cn-shanghai
-      path: output
+      path: /output
       # bucket and cluster are both cn-shanghai -> internal endpoint. The public
       # one would push every weight read over the internet.
       url: "https://oss-cn-shanghai-internal.aliyuncs.com"
@@ -88,7 +88,7 @@ spec:
       fuseType: ossfs
       bucket: test-llm-compressor
       region: cn-shanghai
-      path: benchmark_hf_cache/ds_cache
+      path: /
       # bucket and cluster are both cn-shanghai -> internal endpoint. The public
       # one would push every weight read over the internet.
       url: "https://oss-cn-shanghai-internal.aliyuncs.com"

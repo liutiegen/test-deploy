@@ -1,0 +1,28 @@
+{
+  "nodepool_info": {"name": "dm-gpu-np", "type": "ess", "resource_group_id": "rg-aek7bjcc3u6muxa"},
+  "auto_scaling": {"enable": false},
+  "management": {"enable": false},
+  "scaling_group": {
+    "key_pair": "ecs_secret",
+    "vswitch_ids": ["vsw-uf608hgg9hcpei5s6rbah"],
+    "instance_types": ["ecs.gn7t-c16g1.4xlarge", "ecs.gn7i-c16g1.4xlarge"],
+    "instance_charge_type": "PostPaid",
+    "image_id": "aliyun_4_x64_20G_container_optimized_alibase_20261103.vhd",
+    "image_type": "AliyunLinux4ContainerOptimized",
+    "system_disk_category": "cloud_essd",
+    "system_disk_performance_level": "PL0",
+    "system_disk_size": 100,
+    "data_disks": [{"category": "cloud_essd", "performance_level": "PL0", "size": 200}],
+    "desired_size": 0,
+    "internet_max_bandwidth_out": 100,
+    "internet_charge_type": "PayByTraffic"
+  },
+  "kubernetes_config": {
+    "runtime": "containerd",
+    "runtime_version": "2.1.6",
+    "unschedulable": false,
+    "labels": [{"key": "dm-role", "value": "gpu"}],
+    "taints": [{"key": "nvidia.com/gpu", "value": "present", "effect": "NoSchedule"}]
+  },
+  "tee_config": {"tee_enable": false}
+}

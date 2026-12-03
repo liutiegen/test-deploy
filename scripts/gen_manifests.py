@@ -59,6 +59,11 @@ metadata:
 
 def pv(name: str, bucket: str, path: str, read_only: bool) -> str:
     modes = "[ReadOnlyMany]" if read_only else "[ReadWriteMany]"
+    # The ossplugin.csi driver requires the in-bucket path to start with "/";
+    # passing "output" fails at attach time with "OSS path error: start with
+    # output, should start with /" and the pod sits in ContainerCreating.
+    if not path.startswith("/"):
+        path = "/" + path
     return f"""---
 apiVersion: v1
 kind: PersistentVolume
@@ -157,19 +162,25 @@ def env_block(env: dict) -> str:
 
 def job(name: str, mode: str, env: dict, gpu: int = 0, cpu: str = "8",
         mem: str = "24Gi", need_bench: bool = False, deadline: int | None = None,
-        image: str = "", retries: int = 0, ephemeral: str = "30Gi") -> str:
+        image: str = "", retries: int = 0, ephemeral: str = "30Gi",
+        tolerate_gpu_node: bool = False) -> str:
     limits = f"              nvidia.com/gpu: {gpu}\n" if gpu else ""
-    if gpu:
+    # A CPU-only job in this cluster still has to land on the one GPU node: the
+    # node pool is the only pool, and the node carries a NoSchedule taint so that
+    # *random* workloads stay off a 11.75 CNY/h box. Tolerating the taint for the
+    # short CPU jobs is deliberate -- the alternative is a second node pool whose
+    # cost dwarfs the job.
+    if gpu or tolerate_gpu_node:
         tol = """      tolerations:
         - key: nvidia.com/gpu
           operator: Exists
           effect: NoSchedule
 """
-        sel = """      nodeSelector:
-        dm-role: gpu
-"""
     else:
-        tol, sel = "", ""
+        tol = ""
+    sel = """      nodeSelector:
+        dm-role: gpu
+""" if gpu else ""
     dl = f"  activeDeadlineSeconds: {deadline}\n" if deadline else ""
     return f"""---
 apiVersion: batch/v1
@@ -230,9 +241,9 @@ def main() -> int:
 
     files["00_namespace.yaml"] = HEADER + ns()
     files["01_volumes.yaml"] = HEADER + (
-        pv("dm-model", MODEL_BUCKET, MODEL_BUCKET_PREFIX, True)
+        pv("dm-model", MODEL_BUCKET, "/", True)
         + pv("dm-output", OSS_BUCKET, "output", False)
-        + pv("dm-bench", BENCH_BUCKET, BENCH_PREFIX, True)
+        + pv("dm-bench", BENCH_BUCKET, "/", True)
         + pvc("dm-model", True)
         + pvc("dm-output", False)
         + pvc("dm-bench", True))
@@ -241,7 +252,8 @@ def main() -> int:
     # caches are actually mounted before a 10 CNY/h node is created.
     files["05_prep.yaml"] = HEADER + job(
         "dm-prep", "preflight", base_env, gpu=0, cpu="2", mem="4Gi",
-        need_bench=True, deadline=1800, image=image, ephemeral="10Gi")
+        need_bench=True, deadline=1800, image=image, ephemeral="10Gi",
+        tolerate_gpu_node=True)
 
     for arm in ARMS:
         # 6 h deadline: probe (~1 min) + server start (reads 15 GB cold, then
@@ -255,7 +267,7 @@ def main() -> int:
 
     files["90_report.yaml"] = HEADER + job(
         "dm-report", "summarize", base_env, gpu=0, cpu="2", mem="4Gi",
-        deadline=1800, image=image, ephemeral="10Gi")
+        deadline=1800, image=image, ephemeral="10Gi", tolerate_gpu_node=True)
 
     for name, content in files.items():
         (out / name).write_text(content, encoding="utf-8")

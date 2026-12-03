@@ -17,9 +17,13 @@ spec:
       restartPolicy: Never
       imagePullSecrets:
         - name: acr-cred
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
       containers:
         - name: worker
-          image: test-acr-business-registry-vpc.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v1
+          image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v1
           imagePullPolicy: IfNotPresent
           env:
             - name: MODE

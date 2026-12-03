@@ -23,7 +23,9 @@ ENV PYTHONUNBUFFERED=1 \
     HF_DATASETS_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
     HF_HOME=/tmp/hf \
-    HF_DATASETS_CACHE=/bench_cache \
+    # Must point at the ds_cache dir, not the mount root: the bench PV mounts
+    # the bucket root, and datasets resolves <cache>/<dataset>/... beneath this.
+    HF_DATASETS_CACHE=/bench_cache/benchmark_hf_cache/ds_cache \
     TOKENIZERS_PARALLELISM=false \
     VLLM_CACHE_ROOT=/tmp/vllm_cache \
     PATH=/usr/local/bin:$PATH
