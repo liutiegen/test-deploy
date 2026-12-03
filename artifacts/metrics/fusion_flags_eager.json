@@ -1,0 +1,49 @@
+{
+  "arm": "eager",
+  "source": "serving process startup log (INFO, unmodified log level)",
+  "resolved": {
+    "mode": "NONE",
+    "cudagraph_mode": "NONE",
+    "backend": "inductor",
+    "custom_ops": [
+      "none"
+    ],
+    "pass_config": {},
+    "enforce_eager_won": true
+  },
+  "reconciliation": {
+    "fused_kernels": {
+      "requested": null,
+      "resolved": {
+        "rms_norm": false,
+        "silu_and_mul": false
+      },
+      "exercised": false,
+      "why_not": "custom_ops excludes the fused kernels for this arm"
+    },
+    "fuse_norm_quant": {
+      "requested": false,
+      "resolved": null,
+      "exercised": false,
+      "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+    },
+    "fuse_act_quant": {
+      "requested": false,
+      "resolved": null,
+      "exercised": false,
+      "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+    },
+    "enable_qk_norm_rope_fusion": {
+      "requested": false,
+      "resolved": null,
+      "exercised": false,
+      "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+    },
+    "cudagraph": {
+      "resolved": "NONE",
+      "exercised": false,
+      "why_not": "CUDA graphs disabled (eager arm)"
+    }
+  },
+  "ok": true
+}

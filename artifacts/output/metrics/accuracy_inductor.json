@@ -1,0 +1,88 @@
+{
+  "arm": "inductor",
+  "source_files": [
+    "results_2026-12-03T18-26-11.441254.json:+1",
+    "results_2026-12-03T18-21-47.754046.json:+1",
+    "results_2026-12-03T18-21-07.473023.json:+1",
+    "results_2026-12-03T18-15-59.636968.json:+1",
+    "results_2026-12-03T18-10-08.245579.json:+1"
+  ],
+  "tasks": {
+    "arc_easy": {
+      "metric": "acc_norm,none",
+      "value": 0.9125,
+      "stderr": null,
+      "alias": "arc_easy",
+      "n_samples": null,
+      "all_metrics": {
+        "sample_len": 400,
+        "acc,none": 0.8975,
+        "acc_stderr,none": 0.015184227900764524,
+        "acc_norm,none": 0.9125,
+        "acc_norm_stderr,none": 0.014146011774447489
+      }
+    },
+    "arc_challenge": {
+      "metric": "acc_norm,none",
+      "value": 0.65,
+      "stderr": null,
+      "alias": "arc_challenge",
+      "n_samples": null,
+      "all_metrics": {
+        "sample_len": 400,
+        "acc,none": 0.64,
+        "acc_stderr,none": 0.024030056367444423,
+        "acc_norm,none": 0.65,
+        "acc_norm_stderr,none": 0.023878346647045964
+      }
+    },
+    "hellaswag": {
+      "metric": "acc_norm,none",
+      "value": 0.695,
+      "stderr": null,
+      "alias": "hellaswag",
+      "n_samples": null,
+      "all_metrics": {
+        "sample_len": 400,
+        "acc,none": 0.5275,
+        "acc_stderr,none": 0.024993420186752734,
+        "acc_norm,none": 0.695,
+        "acc_norm_stderr,none": 0.02304920094407615
+      }
+    },
+    "winogrande": {
+      "metric": "acc,none",
+      "value": 0.78,
+      "stderr": null,
+      "alias": "winogrande",
+      "n_samples": null,
+      "all_metrics": {
+        "sample_len": 400,
+        "acc,none": 0.78,
+        "acc_stderr,none": 0.020738254217024268
+      }
+    },
+    "gsm8k": {
+      "metric": "exact_match,strict-match",
+      "value": 0.75,
+      "stderr": null,
+      "alias": "gsm8k",
+      "n_samples": null,
+      "all_metrics": {
+        "sample_len": 400,
+        "exact_match,strict-match": 0.75,
+        "exact_match_stderr,strict-match": 0.021677749238103,
+        "exact_match,flexible-extract": 0.8225,
+        "exact_match_stderr,flexible-extract": 0.019128489820344343
+      }
+    }
+  },
+  "primary_metric": {
+    "arc_easy": "acc_norm,none",
+    "arc_challenge": "acc_norm,none",
+    "hellaswag": "acc_norm,none",
+    "winogrande": "acc,none",
+    "gsm8k": "exact_match,strict-match"
+  },
+  "date": "2026-12-03T18:26:13Z"
+}

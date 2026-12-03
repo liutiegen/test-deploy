@@ -30,7 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common.config import (ACCURACY_TOLERANCE_PP, ARM_LABELS, ARMS,  # noqa: E402
-                          BASELINE_ARM, BENCH_REPEATS, EVAL_TASKS,
+                          BASELINE_ARM, BENCH_REPEATS, EVAL_LIMIT, EVAL_TASKS,
                           FUSION_FLAGS_REQUESTED, GPU_INSTANCE_TYPE,
                           MAX_MODEL_LEN, MODEL_NAME, PRIMARY_METRIC,
                           TREATMENT_ARM, run_dir)
@@ -79,7 +79,8 @@ def direction(new: float | None, base: float | None, higher_better: bool) -> str
 def build_accuracy_section(acc: dict[str, dict | None]) -> tuple[list[str], dict]:
     lines = ["## 1. Accuracy (lm-eval over the deployed endpoint)", "",
              "Same weights, same tokenizer, same prompts. Only the serving "
-             "configuration differs. Temperature 0, seed 1234, full splits.", ""]
+             "configuration differs. Temperature 0, seed 1234, "
+             f"{EVAL_LIMIT or 'full'} samples per task.", ""]
     head = "| task | metric | " + " | ".join(ARMS) + " | fused - baseline (pp) |"
     sep = "|---|---|" + "---|" * len(ARMS) + "---|"
     lines += [head, sep]
@@ -186,9 +187,12 @@ def build_perf_section(bench: dict[str, dict | None]) -> tuple[list[str], dict]:
 
 def build_fusion_section(flags: dict[str, dict | None]) -> tuple[list[str], dict]:
     lines = ["## 3. Which fusions actually bound", "",
-             "Read out of the resolved `VllmConfig` in the serving container "
-             "(`src/serve/probe_config.py`), not grepped from logs and not "
-             "inferred from flags we passed.", "",
+             "Read out of the **serving process' own startup log** "
+             "(`src/serve/extract_fusion.py`), which prints the resolved "
+             "`compilation_config` at INFO on boot -- so this is the "
+             "configuration of the process that served the traffic, not a "
+             "second config built in a probe process and not the flags we "
+             "passed.", "",
              "`requested` = what the arm asked for. `resolved` = what vLLM's "
              "config resolution kept. `exercised` = whether the kernel can run "
              "on these weights at all.", ""]

@@ -44,7 +44,6 @@ from common.config import (EVAL_SEED, MODEL_NAME, MODEL_DIR,  # noqa: E402
                           SERVER_READY_TIMEOUT_S, SERVE_PORT)
 from common.io_utils import get_logger, write_json_atomic  # noqa: E402
 from serve.arms import build_serve_cmd  # noqa: E402
-from serve import probe_config  # noqa: E402
 
 LOG = get_logger("run_arm")
 PROBE_TIMEOUT_S = 240.0
@@ -134,21 +133,15 @@ def main() -> int:
         else:
             record["stage_datasets_ok"] = True
 
-    # ---- 1) config probe (no server needed) ------------------------------
-    if "probe" in steps:
-        LOG.info("arm=%s probing resolved VllmConfig", arm)
-        doc = probe_config.probe(arm)
-        write_json_atomic(out_dir / "metrics" / f"fusion_flags_{arm}.json", doc)
-        record["probe_ok"] = bool(doc.get("ok"))
-        if not doc.get("ok"):
-            LOG.error("arm=%s probe failed, continuing to serve anyway: %s",
-                      arm, doc.get("error"))
-        else:
-            rec = doc["reconciliation"]
-            LOG.info("arm=%s resolved mode=%s cudagraph=%s kernels=%s",
-                     arm, doc["resolved"]["mode"],
-                     doc["resolved"]["cudagraph_mode"],
-                     rec["fused_kernels"]["resolved"])
+    # ---- 1) config probe -------------------------------------------------
+    # The probe runs *after* the server has started, from the server's own log,
+    # because that log is the resolved config of the process that served the
+    # traffic. Introspecting a second VllmConfig in this process was the original
+    # design and it failed for an unrelated reason: get_model_path() only accepts
+    # a path that os.path.exists() can see, and vLLM then falls through to
+    # snapshot_download which cannot run offline. See src/serve/extract_fusion.py.
+    if "probe" not in steps:
+        LOG.info("arm=%s probe deferred to after server start", arm)
 
     if "serve" not in steps:
         write_json_atomic(out_dir / "metrics" / f"arm_run_{arm}.json", record)
@@ -185,6 +178,27 @@ def main() -> int:
             write_json_atomic(out_dir / "metrics" / f"arm_run_{arm}.json", record)
             return 1
         LOG.info("arm=%s ready in %.0fs", arm, ready["seconds_to_ready"])
+
+        # Fusion evidence comes from the running server's resolved config.
+        if "probe" in steps:
+            try:
+                from serve import extract_fusion
+                req = {}
+                cmd_path = out_dir / "metrics" / f"serve_cmd_{arm}.json"
+                if cmd_path.exists():
+                    req = json.loads(cmd_path.read_text())
+                doc = extract_fusion.extract(arm, serve_log.read_text(
+                    encoding="utf-8", errors="replace"), req)
+                write_json_atomic(
+                    out_dir / "metrics" / f"fusion_flags_{arm}.json", doc)
+                record["probe_ok"] = bool(doc.get("ok"))
+                LOG.info("arm=%s fusion: mode=%s cudagraph=%s custom_ops=%s",
+                         arm, doc["resolved"]["mode"],
+                         doc["resolved"]["cudagraph_mode"],
+                         doc["resolved"]["custom_ops"])
+            except Exception as exc:                # noqa: BLE001
+                LOG.error("arm=%s fusion extraction failed: %s", arm, exc)
+                record["probe_ok"] = False
 
         # ---- 3) accuracy -------------------------------------------------
         rc_acc = None

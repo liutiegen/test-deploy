@@ -1,0 +1,1478 @@
+{
+  "arms": [
+    "eager",
+    "inductor",
+    "fused"
+  ],
+  "accuracy": {
+    "eager": {
+      "arm": "eager",
+      "source_files": [
+        "results_2026-12-03T17-53-18.301011.json:+1",
+        "results_2026-12-03T17-48-32.862697.json:+1",
+        "results_2026-12-03T17-47-52.507179.json:+1",
+        "results_2026-12-03T17-42-37.864612.json:+1",
+        "results_2026-12-03T17-36-38.020397.json:+1"
+      ],
+      "tasks": {
+        "arc_easy": {
+          "metric": "acc_norm,none",
+          "value": 0.9125,
+          "stderr": null,
+          "alias": "arc_easy",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.9,
+            "acc_stderr,none": 0.015018785229652765,
+            "acc_norm,none": 0.9125,
+            "acc_norm_stderr,none": 0.014146011774447489
+          }
+        },
+        "arc_challenge": {
+          "metric": "acc_norm,none",
+          "value": 0.6525,
+          "stderr": null,
+          "alias": "arc_challenge",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.6425,
+            "acc_stderr,none": 0.02399319817984345,
+            "acc_norm,none": 0.6525,
+            "acc_norm_stderr,none": 0.023838625698390625
+          }
+        },
+        "hellaswag": {
+          "metric": "acc_norm,none",
+          "value": 0.6925,
+          "stderr": null,
+          "alias": "hellaswag",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.53,
+            "acc_stderr,none": 0.024986211736522924,
+            "acc_norm,none": 0.6925,
+            "acc_norm_stderr,none": 0.023101809648219257
+          }
+        },
+        "winogrande": {
+          "metric": "acc,none",
+          "value": 0.78,
+          "stderr": null,
+          "alias": "winogrande",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.78,
+            "acc_stderr,none": 0.020738254217024268
+          }
+        },
+        "gsm8k": {
+          "metric": "exact_match,strict-match",
+          "value": 0.7575,
+          "stderr": null,
+          "alias": "gsm8k",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "exact_match,strict-match": 0.7575,
+            "exact_match_stderr,strict-match": 0.021456591955524247,
+            "exact_match,flexible-extract": 0.84,
+            "exact_match_stderr,flexible-extract": 0.01835325870964488
+          }
+        }
+      },
+      "primary_metric": {
+        "arc_easy": "acc_norm,none",
+        "arc_challenge": "acc_norm,none",
+        "hellaswag": "acc_norm,none",
+        "winogrande": "acc,none",
+        "gsm8k": "exact_match,strict-match"
+      },
+      "date": "2026-12-03T17:53:19Z"
+    },
+    "inductor": {
+      "arm": "inductor",
+      "source_files": [
+        "results_2026-12-03T18-26-11.441254.json:+1",
+        "results_2026-12-03T18-21-47.754046.json:+1",
+        "results_2026-12-03T18-21-07.473023.json:+1",
+        "results_2026-12-03T18-15-59.636968.json:+1",
+        "results_2026-12-03T18-10-08.245579.json:+1"
+      ],
+      "tasks": {
+        "arc_easy": {
+          "metric": "acc_norm,none",
+          "value": 0.9125,
+          "stderr": null,
+          "alias": "arc_easy",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.8975,
+            "acc_stderr,none": 0.015184227900764524,
+            "acc_norm,none": 0.9125,
+            "acc_norm_stderr,none": 0.014146011774447489
+          }
+        },
+        "arc_challenge": {
+          "metric": "acc_norm,none",
+          "value": 0.65,
+          "stderr": null,
+          "alias": "arc_challenge",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.64,
+            "acc_stderr,none": 0.024030056367444423,
+            "acc_norm,none": 0.65,
+            "acc_norm_stderr,none": 0.023878346647045964
+          }
+        },
+        "hellaswag": {
+          "metric": "acc_norm,none",
+          "value": 0.695,
+          "stderr": null,
+          "alias": "hellaswag",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.5275,
+            "acc_stderr,none": 0.024993420186752734,
+            "acc_norm,none": 0.695,
+            "acc_norm_stderr,none": 0.02304920094407615
+          }
+        },
+        "winogrande": {
+          "metric": "acc,none",
+          "value": 0.78,
+          "stderr": null,
+          "alias": "winogrande",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.78,
+            "acc_stderr,none": 0.020738254217024268
+          }
+        },
+        "gsm8k": {
+          "metric": "exact_match,strict-match",
+          "value": 0.75,
+          "stderr": null,
+          "alias": "gsm8k",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "exact_match,strict-match": 0.75,
+            "exact_match_stderr,strict-match": 0.021677749238103,
+            "exact_match,flexible-extract": 0.8225,
+            "exact_match_stderr,flexible-extract": 0.019128489820344343
+          }
+        }
+      },
+      "primary_metric": {
+        "arc_easy": "acc_norm,none",
+        "arc_challenge": "acc_norm,none",
+        "hellaswag": "acc_norm,none",
+        "winogrande": "acc,none",
+        "gsm8k": "exact_match,strict-match"
+      },
+      "date": "2026-12-03T18:26:13Z"
+    },
+    "fused": {
+      "arm": "fused",
+      "source_files": [
+        "results_2026-12-03T19-01-48.223210.json:+1",
+        "results_2026-12-03T18-57-25.661303.json:+1",
+        "results_2026-12-03T18-56-47.318535.json:+1",
+        "results_2026-12-03T18-51-41.035820.json:+1",
+        "results_2026-12-03T18-45-51.542591.json:+1"
+      ],
+      "tasks": {
+        "arc_easy": {
+          "metric": "acc_norm,none",
+          "value": 0.9125,
+          "stderr": null,
+          "alias": "arc_easy",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.9,
+            "acc_stderr,none": 0.015018785229652765,
+            "acc_norm,none": 0.9125,
+            "acc_norm_stderr,none": 0.014146011774447489
+          }
+        },
+        "arc_challenge": {
+          "metric": "acc_norm,none",
+          "value": 0.6525,
+          "stderr": null,
+          "alias": "arc_challenge",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.64,
+            "acc_stderr,none": 0.024030056367444423,
+            "acc_norm,none": 0.6525,
+            "acc_norm_stderr,none": 0.023838625698390625
+          }
+        },
+        "hellaswag": {
+          "metric": "acc_norm,none",
+          "value": 0.69,
+          "stderr": null,
+          "alias": "hellaswag",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.5275,
+            "acc_stderr,none": 0.024993420186752734,
+            "acc_norm,none": 0.69,
+            "acc_norm_stderr,none": 0.023153622298981855
+          }
+        },
+        "winogrande": {
+          "metric": "acc,none",
+          "value": 0.7775,
+          "stderr": null,
+          "alias": "winogrande",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "acc,none": 0.7775,
+            "acc_stderr,none": 0.020822302844290503
+          }
+        },
+        "gsm8k": {
+          "metric": "exact_match,strict-match",
+          "value": 0.7525,
+          "stderr": null,
+          "alias": "gsm8k",
+          "n_samples": null,
+          "all_metrics": {
+            "sample_len": 400,
+            "exact_match,strict-match": 0.7525,
+            "exact_match_stderr,strict-match": 0.021605006729678956,
+            "exact_match,flexible-extract": 0.8325,
+            "exact_match_stderr,flexible-extract": 0.018694466633385528
+          }
+        }
+      },
+      "primary_metric": {
+        "arc_easy": "acc_norm,none",
+        "arc_challenge": "acc_norm,none",
+        "hellaswag": "acc_norm,none",
+        "winogrande": "acc,none",
+        "gsm8k": "exact_match,strict-match"
+      },
+      "date": "2026-12-03T19:01:49Z"
+    }
+  },
+  "bench": {
+    "eager": {
+      "arm": "eager",
+      "repeats": 3,
+      "workloads": {
+        "decode": {
+          "request_throughput": {
+            "median": 2.2033127161486825,
+            "min": 2.1721853974515293,
+            "max": 2.216754109933042,
+            "n": 3
+          },
+          "output_throughput": {
+            "median": 1128.0961106681254,
+            "min": 1112.158923495183,
+            "max": 1134.9781042857176,
+            "n": 3
+          },
+          "total_token_throughput": {
+            "median": 1410.1201383351568,
+            "min": 1390.1986543689789,
+            "max": 1418.7226303571467,
+            "n": 3
+          },
+          "mean_ttft_ms": {
+            "median": 479.4397004150096,
+            "min": 477.9956248999724,
+            "max": 574.6838984600163,
+            "n": 3
+          },
+          "median_ttft_ms": {
+            "median": 539.8605570003383,
+            "min": 469.2865824999899,
+            "max": 658.4043785001086,
+            "n": 3
+          },
+          "p99_ttft_ms": {
+            "median": 640.685545039878,
+            "min": 627.1586272995228,
+            "max": 877.7496497197261,
+            "n": 3
+          },
+          "mean_tpot_ms": {
+            "median": 24.634007345381647,
+            "min": 24.459024744275943,
+            "max": 24.843980982700522,
+            "n": 3
+          },
+          "median_tpot_ms": {
+            "median": 24.509705893347633,
+            "min": 24.49904135909921,
+            "max": 24.721798586106054,
+            "n": 3
+          },
+          "p99_tpot_ms": {
+            "median": 25.489289419863034,
+            "min": 25.346131502876958,
+            "max": 26.01507794230965,
+            "n": 3
+          },
+          "mean_itl_ms": {
+            "median": 24.63400734538165,
+            "min": 24.45902474427595,
+            "max": 24.843980982700522,
+            "n": 3
+          },
+          "median_itl_ms": {
+            "median": 24.356798499866272,
+            "min": 24.179393499707658,
+            "max": 24.388257999817142,
+            "n": 3
+          },
+          "p99_itl_ms": {
+            "median": 26.33564852960262,
+            "min": 26.272838009390398,
+            "max": 26.43266037000103,
+            "n": 3
+          },
+          "mean_e2el_ms": {
+            "median": 13067.417453905031,
+            "min": 12976.55726922498,
+            "max": 13269.958180619984,
+            "n": 3
+          },
+          "median_e2el_ms": {
+            "median": 13102.828183999918,
+            "min": 12978.777846499725,
+            "max": 13293.566460499733,
+            "n": 3
+          },
+          "p99_e2el_ms": {
+            "median": 13424.922537549792,
+            "min": 13258.626056259818,
+            "max": 13455.224234700245,
+            "n": 3
+          },
+          "completed": {
+            "median": 200,
+            "min": 200,
+            "max": 200,
+            "n": 3
+          },
+          "num_prompts": {
+            "median": 200,
+            "min": 200,
+            "max": 200,
+            "n": 3
+          },
+          "config": {
+            "num_prompts": 200,
+            "input_len": 128,
+            "output_len": 512,
+            "max_concurrency": 32
+          },
+          "n_runs": 3
+        },
+        "prefill": {
+          "request_throughput": {
+            "median": 0.9536695066814729,
+            "min": 0.9533331990923032,
+            "max": 0.9537606046783391,
+            "n": 3
+          },
+          "output_throughput": {
+            "median": 61.034848427614264,
+            "min": 61.013324741907404,
+            "max": 61.040678699413704,
+            "n": 3
+          },
+          "total_token_throughput": {
+            "median": 3967.265147794927,
+            "min": 3965.866108223981,
+            "max": 3967.6441154618906,
+            "n": 3
+          },
+          "mean_ttft_ms": {
+            "median": 2245.8242227500023,
+            "min": 2245.26141181245,
+            "max": 2245.8732864376,
+            "n": 3
+          },
+          "median_ttft_ms": {
+            "median": 2205.980523499875,
+            "min": 2205.8126459996856,
+            "max": 2206.5708790000826,
+            "n": 3
+          },
+          "p99_ttft_ms": {
+            "median": 6743.097265730666,
+            "min": 6733.016245889483,
+            "max": 6747.450933020471,
+            "n": 3
+          },
+          "mean_tpot_ms": {
+            "median": 97.18850848759843,
+            "min": 97.18685938888925,
+            "max": 97.24611882415687,
+            "n": 3
+          },
+          "median_tpot_ms": {
+            "median": 97.87853961111139,
+            "min": 97.84733276983533,
+            "max": 97.88219469841611,
+            "n": 3
+          },
+          "p99_tpot_ms": {
+            "median": 117.55073105317528,
+            "min": 117.4952418084092,
+            "max": 117.60552839111284,
+            "n": 3
+          },
+          "mean_itl_ms": {
+            "median": 97.18850848759843,
+            "min": 97.18685938888925,
+            "max": 97.24611882415687,
+            "n": 3
+          },
+          "median_itl_ms": {
+            "median": 23.666945000513806,
+            "min": 23.62293750002209,
+            "max": 23.680456499732827,
+            "n": 3
+          },
+          "p99_itl_ms": {
+            "median": 458.0739266500768,
+            "min": 457.9894050799794,
+            "max": 458.19768881975506,
+            "n": 3
+          },
+          "mean_e2el_ms": {
+            "median": 8368.749321156301,
+            "min": 8368.033553312473,
+            "max": 8372.329708671885,
+            "n": 3
+          },
+          "median_e2el_ms": {
+            "median": 8375.75351400028,
+            "min": 8373.427446500045,
+            "max": 8376.892841500194,
+            "n": 3
+          },
+          "p99_e2el_ms": {
+            "median": 13020.669909640481,
+            "min": 13007.742030120124,
+            "max": 13023.377976900236,
+            "n": 3
+          },
+          "completed": {
+            "median": 64,
+            "min": 64,
+            "max": 64,
+            "n": 3
+          },
+          "num_prompts": {
+            "median": 64,
+            "min": 64,
+            "max": 64,
+            "n": 3
+          },
+          "config": {
+            "num_prompts": 64,
+            "input_len": 4096,
+            "output_len": 64,
+            "max_concurrency": 8
+          },
+          "n_runs": 3
+        }
+      }
+    },
+    "inductor": {
+      "arm": "inductor",
+      "repeats": 3,
+      "workloads": {
+        "decode": {
+          "request_throughput": {
+            "median": 2.4801039728522523,
+            "min": 2.4780762752575787,
+            "max": 2.486570061672127,
+            "n": 3
+          },
+          "output_throughput": {
+            "median": 1269.8132341003532,
+            "min": 1268.7750529318803,
+            "max": 1273.123871576129,
+            "n": 3
+          },
+          "total_token_throughput": {
+            "median": 1587.2665426254414,
+            "min": 1585.9688161648503,
+            "max": 1591.404839470161,
+            "n": 3
+          },
+          "mean_ttft_ms": {
+            "median": 612.9310350199694,
+            "min": 572.2210994049738,
+            "max": 630.6739726399655,
+            "n": 3
+          },
+          "median_ttft_ms": {
+            "median": 478.67804050019913,
+            "min": 477.3707054996521,
+            "max": 496.89260099967214,
+            "n": 3
+          },
+          "p99_ttft_ms": {
+            "median": 880.526260970255,
+            "min": 865.6181320291853,
+            "max": 894.6580476493182,
+            "n": 3
+          },
+          "mean_tpot_ms": {
+            "median": 21.598659167015644,
+            "min": 21.584561887759367,
+            "max": 21.614916756614505,
+            "n": 3
+          },
+          "median_tpot_ms": {
+            "median": 21.822256590019755,
+            "min": 21.796500145792702,
+            "max": 21.85617302054826,
+            "n": 3
+          },
+          "p99_tpot_ms": {
+            "median": 22.716336848238566,
+            "min": 22.70930100066539,
+            "max": 22.754714221331252,
+            "n": 3
+          },
+          "mean_itl_ms": {
+            "median": 21.598659167015644,
+            "min": 21.584561887759367,
+            "max": 21.61491675661451,
+            "n": 3
+          },
+          "median_itl_ms": {
+            "median": 21.12027199973454,
+            "min": 21.106300499923236,
+            "max": 21.129739500338474,
+            "n": 3
+          },
+          "p99_itl_ms": {
+            "median": 22.240750489654598,
+            "min": 22.177386569983348,
+            "max": 22.267009360675726,
+            "n": 3
+          },
+          "mean_e2el_ms": {
+            "median": 11649.845869364963,
+            "min": 11617.443562034987,
+            "max": 11660.385097285003,
+            "n": 3
+          },
+          "median_e2el_ms": {
+            "median": 11709.856354999829,
+            "min": 11709.523897999588,
+            "max": 11715.130201000193,
+            "n": 3
+          },
+          "p99_e2el_ms": {
+            "median": 11717.340797969518,
+            "min": 11715.848547289925,
+            "max": 11735.67138055927,
+            "n": 3
+          },
+          "completed": {
+            "median": 200,
+            "min": 200,
+            "max": 200,
+            "n": 3
+          },
+          "num_prompts": {
+            "median": 200,
+            "min": 200,
+            "max": 200,
+            "n": 3
+          },
+          "config": {
+            "num_prompts": 200,
+            "input_len": 128,
+            "output_len": 512,
+            "max_concurrency": 32
+          },
+          "n_runs": 3
+        },
+        "prefill": {
+          "request_throughput": {
+            "median": 0.9866077104302722,
+            "min": 0.9857823532495202,
+            "max": 0.986794488437479,
+            "n": 3
+          },
+          "output_throughput": {
+            "median": 63.14289346753742,
+            "min": 63.090070607969295,
+            "max": 63.154847259998654,
+            "n": 3
+          },
+          "total_token_throughput": {
+            "median": 4104.288075389933,
+            "min": 4100.854589518004,
+            "max": 4105.065071899912,
+            "n": 3
+          },
+          "mean_ttft_ms": {
+            "median": 2328.31625870304,
+            "min": 2219.445699140536,
+            "max": 2329.7261381875105,
+            "n": 3
+          },
+          "median_ttft_ms": {
+            "median": 2151.3285844994243,
+            "min": 2148.7030299999788,
+            "max": 2153.0863370003317,
+            "n": 3
+          },
+          "p99_ttft_ms": {
+            "median": 6549.015416440324,
+            "min": 6541.878364270076,
+            "max": 6553.414405050133,
+            "n": 3
+          },
+          "mean_tpot_ms": {
+            "median": 91.54270994072421,
+            "min": 91.4567562398329,
+            "max": 93.16081712202391,
+            "n": 3
+          },
+          "median_tpot_ms": {
+            "median": 94.33254273809715,
+            "min": 94.22719823015498,
+            "max": 94.33307688095738,
+            "n": 3
+          },
+          "p99_tpot_ms": {
+            "median": 113.43014069428425,
+            "min": 113.18971667968562,
+            "max": 113.58157938730766,
+            "n": 3
+          },
+          "mean_itl_ms": {
+            "median": 91.54270994072421,
+            "min": 91.4567562398329,
+            "max": 93.16081712202391,
+            "n": 3
+          },
+          "median_itl_ms": {
+            "median": 22.05656900014219,
+            "min": 22.051178000310756,
+            "max": 22.07360800002789,
+            "n": 3
+          },
+          "p99_itl_ms": {
+            "median": 444.85959986971466,
+            "min": 444.82492014014497,
+            "max": 445.5660243101647,
+            "n": 3
+          },
+          "mean_e2el_ms": {
+            "median": 8090.091901812513,
+            "min": 8088.577177828043,
+            "max": 8096.916864453135,
+            "n": 3
+          },
+          "median_e2el_ms": {
+            "median": 8094.136447999972,
+            "min": 8090.61619699969,
+            "max": 8099.497171999701,
+            "n": 3
+          },
+          "p99_e2el_ms": {
+            "median": 12599.768507870336,
+            "min": 12586.652425850058,
+            "max": 12603.610394580197,
+            "n": 3
+          },
+          "completed": {
+            "median": 64,
+            "min": 64,
+            "max": 64,
+            "n": 3
+          },
+          "num_prompts": {
+            "median": 64,
+            "min": 64,
+            "max": 64,
+            "n": 3
+          },
+          "config": {
+            "num_prompts": 64,
+            "input_len": 4096,
+            "output_len": 64,
+            "max_concurrency": 8
+          },
+          "n_runs": 3
+        }
+      }
+    },
+    "fused": {
+      "arm": "fused",
+      "repeats": 3,
+      "workloads": {
+        "decode": {
+          "request_throughput": {
+            "median": 2.4852764244393697,
+            "min": 2.480402251001063,
+            "max": 2.487824069700695,
+            "n": 3
+          },
+          "output_throughput": {
+            "median": 1272.4615293129573,
+            "min": 1269.9659525125442,
+            "max": 1273.7659236867557,
+            "n": 3
+          },
+          "total_token_throughput": {
+            "median": 1590.5769116411966,
+            "min": 1587.4574406406803,
+            "max": 1592.2074046084447,
+            "n": 3
+          },
+          "mean_ttft_ms": {
+            "median": 590.9046171099362,
+            "min": 582.2745429149836,
+            "max": 598.7306125700252,
+            "n": 3
+          },
+          "median_ttft_ms": {
+            "median": 477.61997550060187,
+            "min": 476.72417699959624,
+            "max": 513.7899404999189,
+            "n": 3
+          },
+          "p99_ttft_ms": {
+            "median": 878.1613763202768,
+            "min": 861.81384736974,
+            "max": 879.0814069703083,
+            "n": 3
+          },
+          "mean_tpot_ms": {
+            "median": 21.57967312421734,
+            "min": 21.568749572416746,
+            "max": 21.613381019314915,
+            "n": 3
+          },
+          "median_tpot_ms": {
+            "median": 21.519895948141098,
+            "min": 21.447737323875213,
+            "max": 21.655928071426466,
+            "n": 3
+          },
+          "p99_tpot_ms": {
+            "median": 22.68964639982306,
+            "min": 22.635900499649086,
+            "max": 22.701894373717597,
+            "n": 3
+          },
+          "mean_itl_ms": {
+            "median": 21.579673124217344,
+            "min": 21.56874957241675,
+            "max": 21.613381019314915,
+            "n": 3
+          },
+          "median_itl_ms": {
+            "median": 21.07633900050132,
+            "min": 21.07579149924277,
+            "max": 21.07647499997256,
+            "n": 3
+          },
+          "p99_itl_ms": {
+            "median": 22.28315779864715,
+            "min": 22.25180626002839,
+            "max": 22.283871951476613,
+            "n": 3
+          },
+          "mean_e2el_ms": {
+            "median": 11618.117583584999,
+            "min": 11603.905574419941,
+            "max": 11643.168313439946,
+            "n": 3
+          },
+          "median_e2el_ms": {
+            "median": 11694.50142849928,
+            "min": 11668.803990000015,
+            "max": 11695.846072999302,
+            "n": 3
+          },
+          "p99_e2el_ms": {
+            "median": 11714.544310240908,
+            "min": 11679.452352618737,
+            "max": 11715.928503120413,
+            "n": 3
+          },
+          "completed": {
+            "median": 200,
+            "min": 200,
+            "max": 200,
+            "n": 3
+          },
+          "num_prompts": {
+            "median": 200,
+            "min": 200,
+            "max": 200,
+            "n": 3
+          },
+          "config": {
+            "num_prompts": 200,
+            "input_len": 128,
+            "output_len": 512,
+            "max_concurrency": 32
+          },
+          "n_runs": 3
+        },
+        "prefill": {
+          "request_throughput": {
+            "median": 0.9858225319952264,
+            "min": 0.9841656030986566,
+            "max": 0.9859692735413836,
+            "n": 3
+          },
+          "output_throughput": {
+            "median": 63.09264204769449,
+            "min": 62.986598598314025,
+            "max": 63.10203350664855,
+            "n": 3
+          },
+          "total_token_throughput": {
+            "median": 4101.021733100141,
+            "min": 4094.1289088904114,
+            "max": 4101.632177932156,
+            "n": 3
+          },
+          "mean_ttft_ms": {
+            "median": 2183.7681998435983,
+            "min": 2182.706311359482,
+            "max": 2186.901707281294,
+            "n": 3
+          },
+          "median_ttft_ms": {
+            "median": 2142.840249000983,
+            "min": 2140.929487500216,
+            "max": 2150.0441309999587,
+            "n": 3
+          },
+          "p99_ttft_ms": {
+            "median": 6551.683148920128,
+            "min": 6546.111321878796,
+            "max": 6553.047445879437,
+            "n": 3
+          },
+          "mean_tpot_ms": {
+            "median": 93.84802934772146,
+            "min": 93.84486807316364,
+            "max": 94.01522606522744,
+            "n": 3
+          },
+          "median_tpot_ms": {
+            "median": 94.68370863493281,
+            "min": 94.59656274603253,
+            "max": 94.73845611905239,
+            "n": 3
+          },
+          "p99_tpot_ms": {
+            "median": 113.85602500095017,
+            "min": 113.741767696826,
+            "max": 113.93336933016447,
+            "n": 3
+          },
+          "mean_itl_ms": {
+            "median": 93.84802934772145,
+            "min": 93.84486807316362,
+            "max": 94.01522606522744,
+            "n": 3
+          },
+          "median_itl_ms": {
+            "median": 22.07820800049376,
+            "min": 22.073936500419222,
+            "max": 22.090693499194458,
+            "n": 3
+          },
+          "p99_itl_ms": {
+            "median": 445.5246050808819,
+            "min": 445.17703375018755,
+            "max": 445.7073259100616,
+            "n": 3
+          },
+          "mean_e2el_ms": {
+            "median": 8096.19404875005,
+            "min": 8094.932999968791,
+            "max": 8109.860949390622,
+            "n": 3
+          },
+          "median_e2el_ms": {
+            "median": 8108.030064000559,
+            "min": 8106.984362500043,
+            "max": 8123.769148000974,
+            "n": 3
+          },
+          "p99_e2el_ms": {
+            "median": 12601.633346090237,
+            "min": 12595.378934399158,
+            "max": 12611.149431549527,
+            "n": 3
+          },
+          "completed": {
+            "median": 64,
+            "min": 64,
+            "max": 64,
+            "n": 3
+          },
+          "num_prompts": {
+            "median": 64,
+            "min": 64,
+            "max": 64,
+            "n": 3
+          },
+          "config": {
+            "num_prompts": 64,
+            "input_len": 4096,
+            "output_len": 64,
+            "max_concurrency": 8
+          },
+          "n_runs": 3
+        }
+      }
+    }
+  },
+  "fusion_flags": {
+    "eager": {
+      "arm": "eager",
+      "source": "serving process startup log (INFO, unmodified log level)",
+      "resolved": {
+        "mode": "NONE",
+        "cudagraph_mode": "NONE",
+        "backend": "inductor",
+        "custom_ops": [
+          "none"
+        ],
+        "pass_config": {},
+        "optimization_level": "0",
+        "enforce_eager": true,
+        "enforce_eager_won": true
+      },
+      "reconciliation": {
+        "fused_kernels": {
+          "requested": "none",
+          "resolved": {
+            "rms_norm": false,
+            "silu_and_mul": false
+          },
+          "exercised": false,
+          "why_not": "custom_ops excludes the fused kernels for this arm"
+        },
+        "fuse_norm_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+        },
+        "fuse_act_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+        },
+        "enable_qk_norm_rope_fusion": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+        },
+        "cudagraph": {
+          "resolved": "NONE",
+          "exercised": false,
+          "why_not": "CUDA graphs disabled (eager arm)"
+        }
+      },
+      "ok": true
+    },
+    "inductor": {
+      "arm": "inductor",
+      "source": "serving process startup log (INFO, unmodified log level)",
+      "resolved": {
+        "mode": "VLLM_COMPILE",
+        "cudagraph_mode": "FULL_AND_PIECEWISE",
+        "backend": "inductor",
+        "custom_ops": [
+          "none"
+        ],
+        "pass_config": {},
+        "optimization_level": "2",
+        "enforce_eager": null,
+        "enforce_eager_won": false
+      },
+      "reconciliation": {
+        "fused_kernels": {
+          "requested": "none",
+          "resolved": {
+            "rms_norm": false,
+            "silu_and_mul": false
+          },
+          "exercised": false,
+          "why_not": "custom_ops excludes the fused kernels for this arm"
+        },
+        "fuse_norm_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+        },
+        "fuse_act_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+        },
+        "enable_qk_norm_rope_fusion": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+        },
+        "cudagraph": {
+          "resolved": "FULL_AND_PIECEWISE",
+          "exercised": true,
+          "why_not": ""
+        }
+      },
+      "ok": true
+    },
+    "fused": {
+      "arm": "fused",
+      "source": "serving process startup log (INFO, unmodified log level)",
+      "resolved": {
+        "mode": "VLLM_COMPILE",
+        "cudagraph_mode": "FULL_AND_PIECEWISE",
+        "backend": "inductor",
+        "custom_ops": [
+          "all",
+          "+rotary_embedding"
+        ],
+        "pass_config": {
+          "fuse_norm_quant": true,
+          "fuse_act_quant": true,
+          "enable_qk_norm_rope_fusion": true
+        },
+        "optimization_level": "2",
+        "enforce_eager": null,
+        "enforce_eager_won": false
+      },
+      "reconciliation": {
+        "fused_kernels": {
+          "requested": "all",
+          "resolved": {
+            "rms_norm": true,
+            "silu_and_mul": true
+          },
+          "exercised": true,
+          "why_not": ""
+        },
+        "fuse_norm_quant": {
+          "requested": false,
+          "resolved": true,
+          "exercised": false,
+          "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+        },
+        "fuse_act_quant": {
+          "requested": false,
+          "resolved": true,
+          "exercised": false,
+          "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+        },
+        "enable_qk_norm_rope_fusion": {
+          "requested": false,
+          "resolved": true,
+          "exercised": false,
+          "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+        },
+        "cudagraph": {
+          "resolved": "FULL_AND_PIECEWISE",
+          "exercised": true,
+          "why_not": ""
+        }
+      },
+      "ok": true
+    }
+  },
+  "startup": {
+    "eager": {
+      "arm": "eager",
+      "ready": true,
+      "seconds_to_ready": 80.1,
+      "probe_usage": {
+        "prompt_tokens": 1,
+        "total_tokens": 5,
+        "completion_tokens": 4,
+        "completion_tokens_details": null
+      }
+    },
+    "inductor": {
+      "arm": "inductor",
+      "ready": true,
+      "seconds_to_ready": 100.1,
+      "probe_usage": {
+        "prompt_tokens": 1,
+        "total_tokens": 5,
+        "completion_tokens": 4,
+        "completion_tokens_details": null
+      }
+    },
+    "fused": {
+      "arm": "fused",
+      "ready": true,
+      "seconds_to_ready": 100.1,
+      "probe_usage": {
+        "prompt_tokens": 1,
+        "total_tokens": 5,
+        "completion_tokens": 4,
+        "completion_tokens_details": null
+      }
+    }
+  },
+  "verdict": {
+    "accuracy": {
+      "worst_delta_pp": -0.5000000000000004,
+      "rows": [
+        {
+          "task": "arc_easy",
+          "delta_pp": 0.0,
+          "values": {
+            "eager": 0.9125,
+            "inductor": 0.9125,
+            "fused": 0.9125
+          }
+        },
+        {
+          "task": "arc_challenge",
+          "delta_pp": 0.0,
+          "values": {
+            "eager": 0.6525,
+            "inductor": 0.65,
+            "fused": 0.6525
+          }
+        },
+        {
+          "task": "hellaswag",
+          "delta_pp": -0.2500000000000058,
+          "values": {
+            "eager": 0.6925,
+            "inductor": 0.695,
+            "fused": 0.69
+          }
+        },
+        {
+          "task": "winogrande",
+          "delta_pp": -0.2500000000000058,
+          "values": {
+            "eager": 0.78,
+            "inductor": 0.78,
+            "fused": 0.7775
+          }
+        },
+        {
+          "task": "gsm8k",
+          "delta_pp": -0.5000000000000004,
+          "values": {
+            "eager": 0.7575,
+            "inductor": 0.75,
+            "fused": 0.7525
+          }
+        }
+      ]
+    },
+    "perf": {
+      "decode": {
+        "output_throughput": {
+          "median": {
+            "eager": 1128.0961106681254,
+            "inductor": 1269.8132341003532,
+            "fused": 1272.4615293129573
+          },
+          "delta_pct": 12.797262332491341,
+          "delta_pct_good_direction": 12.797262332491341
+        },
+        "total_token_throughput": {
+          "median": {
+            "eager": 1410.1201383351568,
+            "inductor": 1587.2665426254414,
+            "fused": 1590.5769116411966
+          },
+          "delta_pct": 12.797262332491343,
+          "delta_pct_good_direction": 12.797262332491343
+        },
+        "request_throughput": {
+          "median": {
+            "eager": 2.2033127161486825,
+            "inductor": 2.4801039728522523,
+            "fused": 2.4852764244393697
+          },
+          "delta_pct": 12.797262332491341,
+          "delta_pct_good_direction": 12.797262332491341
+        },
+        "median_ttft_ms": {
+          "median": {
+            "eager": 539.8605570003383,
+            "inductor": 478.67804050019913,
+            "fused": 477.61997550060187
+          },
+          "delta_pct": -11.529010721873766,
+          "delta_pct_good_direction": 11.529010721873766
+        },
+        "p99_ttft_ms": {
+          "median": {
+            "eager": 640.685545039878,
+            "inductor": 880.526260970255,
+            "fused": 878.1613763202768
+          },
+          "delta_pct": 37.06589498060514,
+          "delta_pct_good_direction": -37.06589498060514
+        },
+        "median_tpot_ms": {
+          "median": {
+            "eager": 24.509705893347633,
+            "inductor": 21.822256590019755,
+            "fused": 21.519895948141098
+          },
+          "delta_pct": -12.198473364864087,
+          "delta_pct_good_direction": 12.198473364864087
+        },
+        "p99_tpot_ms": {
+          "median": {
+            "eager": 25.489289419863034,
+            "inductor": 22.716336848238566,
+            "fused": 22.68964639982306
+          },
+          "delta_pct": -10.983605599684923,
+          "delta_pct_good_direction": 10.983605599684923
+        },
+        "median_itl_ms": {
+          "median": {
+            "eager": 24.356798499866272,
+            "inductor": 21.12027199973454,
+            "fused": 21.07633900050132
+          },
+          "delta_pct": -13.468352580832669,
+          "delta_pct_good_direction": 13.468352580832669
+        },
+        "median_e2el_ms": {
+          "median": {
+            "eager": 13102.828183999918,
+            "inductor": 11709.856354999829,
+            "fused": 11694.50142849928
+          },
+          "delta_pct": -10.748265456310952,
+          "delta_pct_good_direction": 10.748265456310952
+        }
+      },
+      "prefill": {
+        "output_throughput": {
+          "median": {
+            "eager": 61.034848427614264,
+            "inductor": 63.14289346753742,
+            "fused": 63.09264204769449
+          },
+          "delta_pct": 3.371506070864934,
+          "delta_pct_good_direction": 3.371506070864934
+        },
+        "total_token_throughput": {
+          "median": {
+            "eager": 3967.265147794927,
+            "inductor": 4104.288075389933,
+            "fused": 4101.021733100141
+          },
+          "delta_pct": 3.371506070864923,
+          "delta_pct_good_direction": 3.371506070864923
+        },
+        "request_throughput": {
+          "median": {
+            "eager": 0.9536695066814729,
+            "inductor": 0.9866077104302722,
+            "fused": 0.9858225319952264
+          },
+          "delta_pct": 3.371506070864934,
+          "delta_pct_good_direction": 3.371506070864934
+        },
+        "median_ttft_ms": {
+          "median": {
+            "eager": 2205.980523499875,
+            "inductor": 2151.3285844994243,
+            "fused": 2142.840249000983
+          },
+          "delta_pct": -2.862231729893847,
+          "delta_pct_good_direction": 2.862231729893847
+        },
+        "p99_ttft_ms": {
+          "median": {
+            "eager": 6743.097265730666,
+            "inductor": 6549.015416440324,
+            "fused": 6551.683148920128
+          },
+          "delta_pct": -2.838667592462746,
+          "delta_pct_good_direction": 2.838667592462746
+        },
+        "median_tpot_ms": {
+          "median": {
+            "eager": 97.87853961111139,
+            "inductor": 94.33254273809715,
+            "fused": 94.68370863493281
+          },
+          "delta_pct": -3.2640770784609203,
+          "delta_pct_good_direction": 3.2640770784609203
+        },
+        "p99_tpot_ms": {
+          "median": {
+            "eager": 117.55073105317528,
+            "inductor": 113.43014069428425,
+            "fused": 113.85602500095017
+          },
+          "delta_pct": -3.1430736492432167,
+          "delta_pct_good_direction": 3.1430736492432167
+        },
+        "median_itl_ms": {
+          "median": {
+            "eager": 23.666945000513806,
+            "inductor": 22.05656900014219,
+            "fused": 22.07820800049376
+          },
+          "delta_pct": -6.712894291956799,
+          "delta_pct_good_direction": 6.712894291956799
+        },
+        "median_e2el_ms": {
+          "median": {
+            "eager": 8375.75351400028,
+            "inductor": 8094.136447999972,
+            "fused": 8108.030064000559
+          },
+          "delta_pct": -3.196410323587183,
+          "delta_pct_good_direction": 3.196410323587183
+        }
+      }
+    },
+    "fusion": {
+      "eager": {
+        "fused_kernels": {
+          "requested": "none",
+          "resolved": {
+            "rms_norm": false,
+            "silu_and_mul": false
+          },
+          "exercised": false,
+          "why_not": "custom_ops excludes the fused kernels for this arm"
+        },
+        "fuse_norm_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+        },
+        "fuse_act_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+        },
+        "enable_qk_norm_rope_fusion": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+        },
+        "cudagraph": {
+          "resolved": "NONE",
+          "exercised": false,
+          "why_not": "CUDA graphs disabled (eager arm)"
+        }
+      },
+      "inductor": {
+        "fused_kernels": {
+          "requested": "none",
+          "resolved": {
+            "rms_norm": false,
+            "silu_and_mul": false
+          },
+          "exercised": false,
+          "why_not": "custom_ops excludes the fused kernels for this arm"
+        },
+        "fuse_norm_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+        },
+        "fuse_act_quant": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+        },
+        "enable_qk_norm_rope_fusion": {
+          "requested": false,
+          "resolved": null,
+          "exercised": false,
+          "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+        },
+        "cudagraph": {
+          "resolved": "FULL_AND_PIECEWISE",
+          "exercised": true,
+          "why_not": ""
+        }
+      },
+      "fused": {
+        "fused_kernels": {
+          "requested": "all",
+          "resolved": {
+            "rms_norm": true,
+            "silu_and_mul": true
+          },
+          "exercised": true,
+          "why_not": ""
+        },
+        "fuse_norm_quant": {
+          "requested": false,
+          "resolved": true,
+          "exercised": false,
+          "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+        },
+        "fuse_act_quant": {
+          "requested": false,
+          "resolved": true,
+          "exercised": false,
+          "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+        },
+        "enable_qk_norm_rope_fusion": {
+          "requested": false,
+          "resolved": true,
+          "exercised": false,
+          "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+        },
+        "cudagraph": {
+          "resolved": "FULL_AND_PIECEWISE",
+          "exercised": true,
+          "why_not": ""
+        }
+      }
+    }
+  }
+}

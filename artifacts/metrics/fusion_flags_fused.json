@@ -1,0 +1,54 @@
+{
+  "arm": "fused",
+  "source": "serving process startup log (INFO, unmodified log level)",
+  "resolved": {
+    "mode": "VLLM_COMPILE",
+    "cudagraph_mode": "FULL_AND_PIECEWISE",
+    "backend": "inductor",
+    "custom_ops": [
+      "all",
+      "+rotary_embedding"
+    ],
+    "pass_config": {
+      "fuse_norm_quant": true,
+      "fuse_act_quant": true,
+      "enable_qk_norm_rope_fusion": true
+    },
+    "enforce_eager_won": false
+  },
+  "reconciliation": {
+    "fused_kernels": {
+      "requested": null,
+      "resolved": {
+        "rms_norm": true,
+        "silu_and_mul": true
+      },
+      "exercised": true,
+      "why_not": ""
+    },
+    "fuse_norm_quant": {
+      "requested": false,
+      "resolved": true,
+      "exercised": false,
+      "why_not": "fuses RMSNorm into an FP8 quant; this run serves bf16 weights, so the pattern it matches never appears"
+    },
+    "fuse_act_quant": {
+      "requested": false,
+      "resolved": true,
+      "exercised": false,
+      "why_not": "fuses SiLU-Mul into an FP8 quant; bf16 run, no pattern to match"
+    },
+    "enable_qk_norm_rope_fusion": {
+      "requested": false,
+      "resolved": true,
+      "exercised": false,
+      "why_not": "Qwen2.5 has no Q/K RMSNorm (that is Qwen3), so there is nothing for this pass to fuse"
+    },
+    "cudagraph": {
+      "resolved": "FULL_AND_PIECEWISE",
+      "exercised": true,
+      "why_not": ""
+    }
+  },
+  "ok": true
+}

@@ -1,0 +1,15 @@
+{
+  "arm": "eager",
+  "label": "fusion off (eager, no compile, no cudagraph)",
+  "enforce_eager": true,
+  "optimization_level": 0,
+  "custom_ops": "none",
+  "compilation_config": {
+    "custom_ops": [
+      "none"
+    ],
+    "cudagraph_mode": "NONE"
+  },
+  "pass_config_requested": {},
+  "command": "vllm serve /data/Qwen2.5-7B-Instruct --served-model-name Qwen2.5-7B-Instruct --host 0.0.0.0 --port 8000 --dtype bfloat16 --tensor-parallel-size 1 --max-model-len 8192 --gpu-memory-utilization 0.9 --trust-remote-code --disable-log-requests --enforce-eager --optimization-level 0 --compilation-config '{\"custom_ops\":[\"none\"],\"cudagraph_mode\":\"NONE\"}'"
+}
