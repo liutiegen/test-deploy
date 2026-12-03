@@ -23,7 +23,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: worker
-          image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v2
+          image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v3
           imagePullPolicy: IfNotPresent
           env:
             - name: MODE
@@ -31,7 +31,7 @@ spec:
             - name: OUT_DIR
               value: "/output"
             - name: RUN_TAG
-              value: "fusion-v2"
+              value: "fusion-v3"
           resources:
             requests:
               cpu: "2"

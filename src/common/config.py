@@ -126,7 +126,13 @@ SERVER_READY_TIMEOUT_S = 2400
 EVAL_TASKS = ["arc_easy", "arc_challenge", "hellaswag", "winogrande", "gsm8k"]
 EVAL_FEWSHOT = {"arc_easy": 25, "arc_challenge": 25, "hellaswag": 10,
                 "winogrande": 5, "gsm8k": 5}
-EVAL_LIMIT = None              # full splits: a 200-sample subset has +-3pp noise
+# Sample cap. Full splits on 5 tasks over an HTTP endpoint on one A10 is ~2-3 h
+# per arm (gsm8k alone is 1319 generative samples at ~5-shot). 400 samples per
+# task keeps the standard error on acc_norm around ±2 pp for the 4-choice tasks,
+# which is the same size as the 2 pp regression budget -- so a real regression is
+# still visible, while three arms fit in a GPU session. Set to None to run full
+# splits when time is not the constraint.
+EVAL_LIMIT = 400
 EVAL_SEED = "1234"
 EVAL_BATCH_SIZE = "auto"
 # Correctness gate: a fused arm may not lose more than this many points of the

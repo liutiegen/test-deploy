@@ -31,6 +31,7 @@ import os
 import statistics
 import subprocess
 import sys
+import traceback
 import time
 from pathlib import Path
 
@@ -58,37 +59,56 @@ def one_run(arm: str, workload: str, out_dir: Path, idx: int,
     result_dir = out_dir / "metrics" / "bench_raw" / arm / workload
     result_dir.mkdir(parents=True, exist_ok=True)
 
-    argv = [sys.executable, "-m", "vllm.benchmarks.serve",
-            "--backend", "openai",
-            "--base-url", f"http://127.0.0.1:{SERVE_PORT}",
-            "--endpoint", "/v1/completions",
-            "--model", MODEL_NAME,
-            "--dataset-name", "random",
-            "--random-input-len", str(cfg["input_len"]),
-            "--random-output-len", str(cfg["output_len"]),
-            "--num-prompts", str(cfg["num_prompts"]),
-            "--max-concurrency", str(cfg["max_concurrency"]),
-            "--request-rate", "inf",
-            "--percentile-metrics", "ttft,tpot,itl,e2el",
-            "--metric-percentiles", "50,99",
-            "--ignore-eos",
-            "--seed", "1234",
-            "--save-result",
-            "--result-dir", str(result_dir),
-            "--result-filename", f"{tag}.json",
-            "--label", tag]
+    # vllm.benchmarks.serve has no __main__ block: `python -m vllm.benchmarks.serve`
+    # exits 0 having done nothing, which looks exactly like a silent pass. Drive
+    # it through its own parser + main(args) instead.
+    argv = [
+        "--backend", "openai",
+        "--base-url", f"http://127.0.0.1:{SERVE_PORT}",
+        "--endpoint", "/v1/completions",
+        "--model", MODEL_NAME,
+        "--dataset-name", "random",
+        "--random-input-len", str(cfg["input_len"]),
+        "--random-output-len", str(cfg["output_len"]),
+        "--num-prompts", str(cfg["num_prompts"]),
+        "--max-concurrency", str(cfg["max_concurrency"]),
+        "--request-rate", "inf",
+        "--percentile-metrics", "ttft,tpot,itl,e2el",
+        "--metric-percentiles", "50,99",
+        "--ignore-eos",
+        "--seed", "1234",
+        "--save-result",
+        "--result-dir", str(result_dir),
+        "--result-filename", f"{tag}.json",
+        "--label", tag,
+    ]
     if not warmup:
         argv += ["--save-detailed"]
-    LOG.info("arm=%s %s run=%s: %s", arm, workload,
-             "warmup" if warmup else idx, " ".join(argv[-8:]))
-    proc = subprocess.run(argv, capture_output=True, text=True)
-    (out_dir / "logs").mkdir(parents=True, exist_ok=True)
-    (out_dir / "logs" / f"bench_{arm}_{workload}_{tag}.log").write_text(
-        (proc.stdout or "") + "\n--- stderr ---\n" + (proc.stderr or ""),
-        encoding="utf-8")
-    if proc.returncode != 0:
-        LOG.error("bench %s failed rc=%d: %s", tag, proc.returncode,
-                  (proc.stderr or "").strip().splitlines()[-20:])
+    LOG.info("arm=%s %s run=%s", arm, workload, "warmup" if warmup else idx)
+
+    log_path = out_dir / "logs" / f"bench_{arm}_{workload}_{tag}.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    old_argv = sys.argv
+    rc = 0
+    try:
+        from vllm.benchmarks.serve import add_cli_args, main as bench_main
+        from vllm.utils.argparse_utils import FlexibleArgumentParser
+        parser = FlexibleArgumentParser()
+        add_cli_args(parser)
+        args = parser.parse_args(argv)
+        sys.argv = ["vllm-bench-serve"] + argv
+        bench_main(args)
+    except SystemExit as exc:                 # argparse / the harness exiting
+        rc = int(exc.code or 0)
+    except Exception as exc:                  # noqa: BLE001
+        rc = 1
+        log_path.write_text(f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}",
+                            encoding="utf-8")
+    finally:
+        sys.argv = old_argv
+
+    if rc != 0:
+        LOG.error("bench %s failed rc=%s (see %s)", tag, rc, log_path)
         return None
     path = result_dir / f"{tag}.json"
     if not path.exists():

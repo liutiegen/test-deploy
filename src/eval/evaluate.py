@@ -46,62 +46,104 @@ LOG = get_logger("evaluate")
 
 def run_lm_eval(arm: str, out_dir: Path, tasks: list[str],
                 base_url: str) -> tuple[int, Path]:
+    """Run lm-eval, one invocation per distinct --num_fewshot value.
+
+    `--num_fewshot` is global, not per-task: passing `--num_fewshot arc_easy 25`
+    makes argparse read "arc_easy" as the int value and die with
+    `invalid int value: 'arc_easy'`. The tasks here need 25/25/10/5/5 shots, so
+    they are grouped by shot count and run as separate invocations writing into
+    the same output dir -- lm-eval merges per-invocation result files there.
+    """
     raw_dir = out_dir / "metrics" / "lm_eval_raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    argv = [sys.executable, "-m", "lm_eval",
-            "--model", "local-completions",
-            "--model_args",
-            f"model={MODEL_NAME},base_url={base_url}/v1/completions,"
-            f"tokenizer={MODEL_DIR},tokenizer_backend=huggingface,"
-            f"num_concurrent=8,max_retries=3,timeout=180",
-            "--tasks", ",".join(tasks),
-            "--batch_size", str(EVAL_BATCH_SIZE),
-            "--seed", str(EVAL_SEED),
-            "--gen_kwargs", f"temperature=0,seed={EVAL_SEED}",
-            "--output_path", str(raw_dir),
-            "--log_samples"]
+    groups: dict[int, list[str]] = {}
     for t in tasks:
-        argv += ["--num_fewshot", t, str(EVAL_FEWSHOT[t])]
-    if EVAL_LIMIT:
-        argv += ["--limit", str(EVAL_LIMIT)]
+        groups.setdefault(EVAL_FEWSHOT.get(t, 0), []).append(t)
 
-    LOG.info("arm=%s lm-eval: %s", arm, " ".join(argv))
-    t0 = time.time()
-    proc = subprocess.run(argv, capture_output=True, text=True)
-    (out_dir / "logs").mkdir(parents=True, exist_ok=True)
-    (out_dir / "logs" / f"lm_eval_{arm}.stdout.log").write_text(
-        proc.stdout or "", encoding="utf-8")
-    (out_dir / "logs" / f"lm_eval_{arm}.stderr.log").write_text(
-        proc.stderr or "", encoding="utf-8")
-    LOG.info("arm=%s lm-eval rc=%d in %.0fs", arm, proc.returncode, time.time() - t0)
-    if proc.returncode != 0:
-        LOG.error("lm-eval stderr tail:\n%s", "\n".join(
-            (proc.stderr or "").strip().splitlines()[-60:]))
-    return proc.returncode, raw_dir
+    rc_all = 0
+    for shots, group in sorted(groups.items()):
+        argv = [sys.executable, "-m", "lm_eval",
+                "run",
+                "--model", "local-completions",
+                "--model_args",
+                f"model={MODEL_NAME},base_url={base_url}/v1/completions,"
+                f"tokenizer={MODEL_DIR},tokenizer_backend=huggingface,"
+                f"num_concurrent=8,max_retries=3,timeout=180",
+                "--tasks", ",".join(group),
+                "--num_fewshot", str(shots),
+                "--batch_size", str(EVAL_BATCH_SIZE),
+                "--seed", str(EVAL_SEED),
+                "--gen_kwargs", f"temperature=0,seed={EVAL_SEED}",
+                "--output_path", str(raw_dir),
+                "--log_samples"]
+        if EVAL_LIMIT:
+            argv += ["--limit", str(EVAL_LIMIT)]
+
+        LOG.info("arm=%s lm-eval ({}shot) tasks=%s".format(shots), arm, group)
+        t0 = time.time()
+        proc = subprocess.run(argv, capture_output=True, text=True)
+        (out_dir / "logs").mkdir(parents=True, exist_ok=True)
+        (out_dir / "logs" / f"lm_eval_{arm}_{shots}shot.stdout.log").write_text(
+            proc.stdout or "", encoding="utf-8")
+        (out_dir / "logs" / f"lm_eval_{arm}_{shots}shot.stderr.log").write_text(
+            proc.stderr or "", encoding="utf-8")
+        LOG.info("arm=%s lm-eval %dshot rc=%d in %.0fs", arm, shots,
+                 proc.returncode, time.time() - t0)
+        if proc.returncode != 0:
+            rc_all = proc.returncode
+            LOG.error("lm-eval stderr tail:\n%s", "\n".join(
+                (proc.stderr or "").strip().splitlines()[-60:]))
+    return rc_all, raw_dir
 
 
-def find_results(raw_dir: Path) -> Path | None:
-    """lm-eval writes `<model_sanitised>/results_<ts>.json`; the newest wins."""
-    cands = sorted(raw_dir.rglob("results_*.json"), key=lambda p: p.stat().st_mtime)
-    return cands[-1] if cands else None
+def find_results(raw_dir: Path) -> list[Path]:
+    """Every results_*.json produced for this arm, newest first.
+
+    lm-eval is invoked once per distinct few-shot count, so each invocation
+    writes its own results file. Taking only the newest one would silently drop
+    four of the five tasks and leave the report claiming "n/a" for metrics that
+    were in fact measured.
+    """
+    return sorted(raw_dir.rglob("results_*.json"),
+                  key=lambda p: p.stat().st_mtime, reverse=True)
 
 
-def normalise(results_path: Path, arm: str, tasks: list[str]) -> dict:
-    doc = json.loads(results_path.read_text(encoding="utf-8"))
-    res = doc.get("results", {})
-    out = {"arm": arm, "source_file": str(results_path),
+def normalise(results_paths: list[Path], arm: str, tasks: list[str]) -> dict:
+    """Merge every per-invocation results file into one arm record.
+
+    Files are walked newest-first and a task already seen is skipped, so a rerun
+    supersedes an older attempt instead of being averaged with it.
+    """
+    merged: dict = {}
+    sources: list[str] = []
+    for p in results_paths:
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            LOG.warning("skipping unparsable results file %s", p)
+            continue
+        res = doc.get("results", {})
+        added = [t for t in res if t not in merged]
+        for t in added:
+            merged[t] = res[t]
+        if added:
+            sources.append(f"{p.name}:+{len(added)}")
+
+    out = {"arm": arm, "source_files": sources,
            "tasks": {}, "primary_metric": PRIMARY_METRIC}
     for t in tasks:
-        if t not in res:
+        if t not in merged:
+            # Record the miss explicitly rather than omitting the key: the
+            # report distinguishes "measured as n/a" from "never measured".
+            out["tasks"][t] = {"metric": PRIMARY_METRIC.get(t), "value": None,
+                               "stderr": None, "all_metrics": {},
+                               "missing": True}
             continue
-        r = res[t]
+        r = merged[t]
         metric = PRIMARY_METRIC.get(t)
-        val = None
-        if metric:
-            val = r.get(metric)
+        val = r.get(metric) if metric else None
         if val is None:
-            # Fall back to any *_stderr-free accuracy-like metric, and say so.
             for k in ("acc_norm,none", "acc,none", "exact_match,strict-match",
                       "exact_match,flexible-extract"):
                 if k in r:
@@ -115,8 +157,7 @@ def normalise(results_path: Path, arm: str, tasks: list[str]) -> dict:
         entry["all_metrics"] = {k: v for k, v in r.items()
                                 if isinstance(v, (int, float))}
         out["tasks"][t] = entry
-    out["date"] = doc.get("date")
-    out["model_name"] = doc.get("model_name")
+    out["date"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     return out
 
 
@@ -125,15 +166,17 @@ def evaluate_arm(arm: str, out_dir: Path, base_url: str,
     tasks = tasks or list(EVAL_TASKS)
     rc, raw_dir = run_lm_eval(arm, out_dir, tasks, base_url)
     results = find_results(raw_dir)
-    if results is None:
+    if not results:
         LOG.error("arm=%s produced no results_*.json (rc=%d)", arm, rc)
         return 1
 
     norm = normalise(results, arm, tasks)
-    # Copy the harness output next to the normalised sidecar so both travel
-    # together to the bucket: the raw file is the audit trail.
-    dst = out_dir / "metrics" / f"lm_eval_results_{arm}.json"
-    shutil.copyfile(results, dst)
+    # Keep every raw harness file next to the normalised sidecar so both travel
+    # together to the bucket: the raw files are the audit trail.
+    merged_dir = out_dir / "metrics" / "lm_eval_merged"
+    merged_dir.mkdir(parents=True, exist_ok=True)
+    for p_src in results:
+        shutil.copyfile(p_src, merged_dir / f"{arm}__{p_src.name}")
     write_json_atomic(out_dir / "metrics" / f"accuracy_{arm}.json", norm)
 
     for t, e in norm["tasks"].items():
