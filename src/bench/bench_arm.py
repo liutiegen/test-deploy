@@ -38,7 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common.config import (BENCH_REPEATS, BENCH_WARMUP, BENCH_WORKLOADS,  # noqa: E402
-                          MODEL_NAME, SERVE_PORT)
+                          MODEL_DIR, MODEL_NAME, SERVE_PORT)
 from common.io_utils import get_logger, write_json_atomic  # noqa: E402
 
 LOG = get_logger("bench")
@@ -67,6 +67,11 @@ def one_run(arm: str, workload: str, out_dir: Path, idx: int,
         "--base-url", f"http://127.0.0.1:{SERVE_PORT}",
         "--endpoint", "/v1/completions",
         "--model", MODEL_NAME,
+        # The bench client tokenizes prompts locally. Without an explicit local
+        # path it resolves the served model name against huggingface.co, which
+        # this cluster cannot reach: every run died with
+        # 'couldn't connect to https://huggingface.co to load the files'.
+        "--tokenizer", MODEL_DIR,
         "--dataset-name", "random",
         "--random-input-len", str(cfg["input_len"]),
         "--random-output-len", str(cfg["output_len"]),

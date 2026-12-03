@@ -96,7 +96,31 @@ def main() -> int:
         check("eager: cudagraph_mode NONE", cc.get("cudagraph_mode") == "NONE", str(cc))
         check("eager: custom_ops none via cc", cc.get("custom_ops") == ["none"], str(cc))
 
-    # 5) nothing may reference a path that is not mounted
+    # 5) no CLI may be handed a bare HF model id: the pods have no egress, and a
+    #    bare id reaches the network in three different places (AsyncEngineArgs.
+    #    get_model_path, lm-eval's tokenizer resolution, and the bench client's
+    #    prompt tokenizer). Every one of those failed on the real node.
+    import inspect as _i
+    from bench import bench_arm as _b
+    src_b = _i.getsource(_b.one_run)
+    check("bench passes a local --tokenizer",
+          '"--tokenizer"' in src_b and "MODEL_DIR" in src_b,
+          "missing tokenizer path -> bench calls huggingface.co")
+    from serve import arms as _a
+    _argv, _ = _a.build_serve_cmd("eager")
+    check("serve positional model is an absolute path",
+          _argv[2].startswith("/"), _argv[2])
+
+    # 6) lm-eval must group by few-shot count: --num_fewshot is a global int.
+    from eval import evaluate as _e
+    src_e = _i.getsource(_e.run_lm_eval)
+    check("lm-eval groups tasks by num_fewshot",
+          "groups.setdefault(EVAL_FEWSHOT" in src_e,
+          "per-task --num_fewshot makes argparse read the task name as an int")
+    check("lm-eval merges every results file",
+          "find_results" in _i.getsource(_e.evaluate_arm))
+
+    # 7) nothing may reference a path that is not mounted
     for a in ARMS:
         argv, meta = build_serve_cmd(a)
         model_arg = argv[2]

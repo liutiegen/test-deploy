@@ -26,6 +26,7 @@ reported as such rather than counted as a win.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import traceback
 from pathlib import Path
@@ -52,6 +53,10 @@ def probe(arm: str) -> dict:
 
         from serve.arms import build_serve_cmd
         argv, meta = build_serve_cmd(arm)
+        # build_serve_cmd already puts MODEL_DIR (an absolute /data path) as the
+        # positional model, so resolution never hits the network. Any bare HF id
+        # reaching this point would make AsyncEngineArgs call snapshot_download
+        # and fail offline -- which is exactly what the first run did.
 
         # Re-parse the exact argv the server will get: the only honest way to
         # observe the same resolution path, including defaults applied by
@@ -63,6 +68,15 @@ def probe(arm: str) -> dict:
         parser = FlexibleArgumentParser()
         parser = cli_args.make_arg_parser(parser)
         args = parser.parse_args(argv[2:])          # drop "vllm serve"
+        # AsyncEngineArgs.__post_init__ calls get_model_path(), which runs
+        # snapshot_download even for an absolute path unless HF_HUB_OFFLINE
+        # short-circuits it. Keep the env guard here too so a probe run never
+        # depends on the pod's env being shaped a particular way, and pin
+        # revision so the local snapshot is accepted as-is.
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+        if getattr(args, "revision", None) is None:
+            args.revision = "main"
         engine_args = AsyncEngineArgs.from_cli_args(args)
         cfg = engine_args.create_engine_config(
             usage_context=UsageContext.OPENAI_API_SERVER)

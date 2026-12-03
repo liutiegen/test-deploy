@@ -41,9 +41,14 @@ RUN python3 -V \
 #    are compatible with vLLM 0.34.0's own constraints (transformers
 #    >=5.16.1,<5.23.0; tokenizers >=0.23.3) -- installing transformers unpinned
 #    silently resolves to a version vLLM rejects at import.
+#    lm-eval[api] pulls what local-completions needs (tenacity). Without it every
+#    eval invocation dies with ModuleNotFoundError on the first request -- after
+#    the GPU node is already billing. `tenacity` is also listed explicitly so a
+#    future extra-name change cannot silently drop it.
 RUN pip3 install --no-cache-dir -i ${PIP_INDEX} \
         "transformers>=5.16.1,<5.23.0" \
-        "lm-eval==0.4.13" \
+        "lm-eval[api]==0.4.13" \
+        "tenacity" \
         "sacrebleu" \
         "datasets" \
         "pyyaml" \
