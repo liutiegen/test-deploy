@@ -115,6 +115,17 @@ def _upstream_yaml(task: str) -> tuple[str, Path] | None:
     return None
 
 
+def _split_for_task(task: str) -> str:
+    """The split lm-eval evaluates this task on.
+
+    lm-eval picks validation when the task has one, else test. Registering the
+    arrow under the wrong split name makes datasets raise a split KeyError
+    rather than the FileNotFoundError we already fixed.
+    """
+    spec = TASK_ARROW.get(task)
+    return spec[2] if spec else "test"
+
+
 def _rewrite(text: str, arrow_path: Path, task: str, src_yaml: Path) -> str:
     """Replace dataset_path/dataset_name with the local arrow file.
 
@@ -131,20 +142,33 @@ def _rewrite(text: str, arrow_path: Path, task: str, src_yaml: Path) -> str:
     for ln in lines:
         stripped = ln.strip()
         if stripped.startswith("dataset_path:"):
-            out.append(f"dataset_path: {arrow_path}")
+            # `dataset_path` must name a *builder*, not a file: datasets treats a
+            # filesystem path as a directory and immediately fails in
+            # load_dataset_builder with "Couldn't find any data file at <path>".
+            # Verified both ways on the node: ("arrow", data_files={...}) works,
+            # the bare path does not. The real file goes in dataset_kwargs.
+            out.append("dataset_path: arrow")
             continue
         if stripped.startswith("dataset_name:"):
             # a local arrow file has exactly one config; naming it would make
             # datasets look for a builder it cannot fetch
             continue
         out.append(ln)
-    # data_files makes the read explicit: without it datasets still tries to
-    # infer a builder from the path
-    if not any(ln.strip().startswith("dataset_kwargs:") for ln in out):
-        out.append(f"dataset_kwargs: {{data_files: {{'train': '{arrow_path}'}}}}")
-    else:
-        out = [ln for ln in out if not ln.strip().startswith("dataset_kwargs:")]
-        out.append(f"dataset_kwargs: {{data_files: {{'train': '{arrow_path}'}}}}")
+    # Register every split that exists on disk, not just the one being scored.
+    # lm-eval needs `training_split` too: few-shot examples come from it, and a
+    # single-split data_files dict makes that raise KeyError: 'train'. Only the
+    # eval split being present was the second real failure in a row here.
+    files: dict[str, str] = {}
+    for a in sorted(arrow_path.parent.glob("*.arrow")):
+        for suffix in ("train", "validation", "test"):
+            if a.stem.endswith(f"-{suffix}"):
+                files[suffix] = str(a)
+                break
+    if not files:
+        files[_split_for_task(task)] = str(arrow_path)
+    out = [ln for ln in out if not ln.strip().startswith("dataset_kwargs:")]
+    entries = ", ".join(f"'{k}': '{v}'" for k, v in sorted(files.items()))
+    out.append(f"dataset_kwargs: {{data_files: {{{entries}}}}}")
     return "\n".join(out) + "\n"
 
 
