@@ -57,6 +57,17 @@ def run_lm_eval(arm: str, out_dir: Path, tasks: list[str],
     raw_dir = out_dir / "metrics" / "lm_eval_raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
+    # Generate local task definitions that point at the arrow files already on
+    # disk. Every upstream lm-eval task resolves its dataset through the Hub,
+    # which fails under HF_DATASETS_OFFLINE no matter how complete the cache is;
+    # real evidence and the failed alternatives are in src/local_tasks.py.
+    import local_tasks
+    built = local_tasks.build(tasks)
+    unusable = {t: v for t, v in built.items() if not v.endswith(".yaml")}
+    if unusable:
+        LOG.error("cannot build local task defs for %s -- eval would hit the Hub",
+                  unusable)
+
     groups: dict[int, list[str]] = {}
     for t in tasks:
         groups.setdefault(EVAL_FEWSHOT.get(t, 0), []).append(t)
@@ -65,6 +76,9 @@ def run_lm_eval(arm: str, out_dir: Path, tasks: list[str],
     for shots, group in sorted(groups.items()):
         argv = [sys.executable, "-m", "lm_eval",
                 "run",
+                # custom task defs live here; lm-eval also resolves !function
+                # helpers relative to each task yaml
+                "--include_path", local_tasks.OUT_DIR,
                 "--model", "local-completions",
                 "--model_args",
                 f"model={MODEL_NAME},base_url={base_url}/v1/completions,"

@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dm-verify-ds
+  namespace: deploy
+spec:
+  restartPolicy: Never
+  imagePullSecrets:
+    - name: acr-cred
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+  containers:
+    - name: v
+      image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v5
+      command: ["bash", "-lc"]
+      args:
+        - |
+          set -e
+          mkdir -p /tmp/hf_ds_cache
+          cp -r /bench_cache/benchmark_hf_cache/ds_cache/*/ /tmp/hf_ds_cache/ 2>/dev/null || true
+          echo "staged: $(find /tmp/hf_ds_cache -name '*.arrow' | wc -l) arrow files"
+          mkdir -p /workspace/src/common
+          cp /scripts/config.py /workspace/src/common/config.py
+          cp /scripts/local_tasks.py /workspace/src/local_tasks.py
+          mkdir -p /workspace/src && touch /workspace/src/common/__init__.py /workspace/src/__init__.py
+          python3 /scripts/verify_local_tasks.py
+      volumeMounts:
+        - name: bench
+          mountPath: /bench_cache
+          readOnly: true
+        - name: scratch
+          mountPath: /tmp
+        - name: scripts
+          mountPath: /scripts
+  volumes:
+    - name: bench
+      persistentVolumeClaim:
+        claimName: dm-bench
+    - name: scratch
+      emptyDir:
+        sizeLimit: 20Gi
+    - name: scripts
+      configMap:
+        name: dm-verify-scripts
+        defaultMode: 0755

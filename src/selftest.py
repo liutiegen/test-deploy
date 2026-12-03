@@ -40,7 +40,8 @@ def main() -> int:
     # 1) imports
     for mod in ("common.config", "common.io_utils", "serve.arms",
                 "serve.probe_config", "eval.evaluate", "bench.bench_arm",
-                "report.summarize", "preflight", "run_arm"):
+                "report.summarize", "preflight", "run_arm", "stage_datasets",
+                "local_tasks"):
         try:
             __import__(mod)
             check(f"import {mod}", True)
@@ -120,7 +121,17 @@ def main() -> int:
     check("lm-eval merges every results file",
           "find_results" in _i.getsource(_e.evaluate_arm))
 
-    # 7) nothing may reference a path that is not mounted
+    # 7) the eval must use generated local task defs, never the Hub path
+    src_ev = _i.getsource(_e.run_lm_eval)
+    check("eval passes --include_path for local tasks",
+          "--include_path" in src_ev and "local_tasks" in src_ev,
+          "upstream tasks resolve datasets via the Hub, which the pods cannot reach")
+    from common.config import HF_DATASETS_CACHE_WRITABLE
+    check("HF datasets cache is writable, not the RO mount",
+          not HF_DATASETS_CACHE_WRITABLE.startswith("/bench_cache"), 
+          HF_DATASETS_CACHE_WRITABLE)
+
+    # 8) nothing may reference a path that is not mounted
     for a in ARMS:
         argv, meta = build_serve_cmd(a)
         model_arg = argv[2]

@@ -122,6 +122,18 @@ def main() -> int:
     record = {"arm": arm, "run_tag": run_tag, "steps": steps, "started": time.time()}
     LOG.info("arm=%s steps=%s", arm, steps)
 
+    # ---- 0) stage the read-only dataset cache into a writable dir ---------
+    # Must happen before lm-eval runs, and before the server starts is as good a
+    # time as any: it is a local copy of <100 MB and it fails loudly here rather
+    # than silently 40 minutes into an eval.
+    if "evaluate" in steps:
+        import stage_datasets
+        if stage_datasets.stage() != 0:
+            LOG.error("arm=%s dataset staging failed; eval will fail", arm)
+            record["stage_datasets_ok"] = False
+        else:
+            record["stage_datasets_ok"] = True
+
     # ---- 1) config probe (no server needed) ------------------------------
     if "probe" in steps:
         LOG.info("arm=%s probing resolved VllmConfig", arm)

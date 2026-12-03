@@ -64,6 +64,15 @@ MOUNT_BENCH = "/bench_cache"
 # the bench PV mounts the bucket root, so the ds_cache dir is one level in
 MOUNT_BENCH_CACHE = f"{MOUNT_BENCH}/{BENCH_PREFIX}"
 
+# `datasets` creates a .lock beside every dataset it opens, even when the arrow
+# files are already present, and the OSS mount is read-only -- that combination
+# killed every lm-eval run with OSError [Errno 30]. The read-only tree is thus a
+# *source*: src/stage_datasets.py copies it into this writable dir once per pod,
+# which becomes HF_DATASETS_CACHE. Keeping the layout identical means datasets
+# finds the arrows and never reaches for the network.
+BENCH_SRC_CACHE = MOUNT_BENCH_CACHE
+HF_DATASETS_CACHE_WRITABLE = "/tmp/hf_ds_cache"
+
 # ---------------------------------------------------------------- output layout
 OUTPUT_PREFIX = "output"
 RUN_TAG_DEFAULT = "fusion-v1"
