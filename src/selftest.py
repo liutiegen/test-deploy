@@ -115,9 +115,14 @@ def main() -> int:
     # 6) lm-eval must group by few-shot count: --num_fewshot is a global int.
     from eval import evaluate as _e
     src_e = _i.getsource(_e.run_lm_eval)
-    check("lm-eval groups tasks by num_fewshot",
-          "groups.setdefault(EVAL_FEWSHOT" in src_e,
+    # --num_fewshot is a global int, so it must be passed once per invocation;
+    # invocations are now per task because each task's helper modules collide by
+    # name. Assert the property that actually prevents the argparse error: the
+    # value handed to --num_fewshot is looked up, never a task name.
+    check("lm-eval passes num_fewshot as an int", 'str(shots)' in src_e,
           "per-task --num_fewshot makes argparse read the task name as an int")
+    check("lm-eval includes a per-task path", "--include_path" in src_e and "task_dir" in src_e,
+          "helper modules collide across tasks; each needs its own dir")
     check("lm-eval merges every results file",
           "find_results" in _i.getsource(_e.evaluate_arm))
 
