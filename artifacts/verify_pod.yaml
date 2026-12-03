@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dm-verify
+  namespace: deploy
+spec:
+  restartPolicy: Never
+  imagePullSecrets: [{name: acr-cred}]
+  tolerations: [{key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}]
+  containers:
+    - name: v
+      image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v2
+      command: ["bash","-lc"]
+      args:
+        - |
+          echo "--- model root ---"; ls /data | head
+          echo "--- model dir ---"; ls /data/Qwen2.5-7B-Instruct | head -6
+          echo "--- shards ---"; ls /data/Qwen2.5-7B-Instruct/*.safetensors | wc -l
+          echo "--- bench root ---"; ls /bench_cache/benchmark_hf_cache/ds_cache | head
+          for d in allenai___ai2_arc/ARC-Easy allenai___ai2_arc/ARC-Challenge Rowan___hellaswag/default allenai___winogrande/winogrande_xl openai___gsm8k/main; do
+            n=$(find /bench_cache/benchmark_hf_cache/ds_cache/$d -name '*.arrow' 2>/dev/null | wc -l)
+            echo "$d arrows=$n"
+          done
+          echo "--- output ---"; touch /output/.probe && echo "output writable" && rm -f /output/.probe
+      volumeMounts:
+        - {name: data, mountPath: /data, readOnly: true}
+        - {name: output, mountPath: /output}
+        - {name: bench, mountPath: /bench_cache, readOnly: true}
+  volumes:
+    - name: data
+      persistentVolumeClaim: {claimName: dm-model}
+    - name: output
+      persistentVolumeClaim: {claimName: dm-output}
+    - name: bench
+      persistentVolumeClaim: {claimName: dm-bench}

@@ -45,12 +45,17 @@ LOG = get_logger("preflight")
 # benchmark_hf_cache/ds_cache. The hashes are lm-eval/datasets' own revision
 # prefixes; matching on the dataset name alone would also match an incomplete
 # `*.lock`-only directory.
+# Layout on disk is <dataset>/<config>/<version>/*.arrow, e.g.
+#   allenai___ai2_arc/ARC-Easy/0.0.0/210d0.../ai2_arc-test.arrow
+# The config name matters: hellaswag lives under `default` and winogrande under
+# `winogrande_xl`, so matching on the dataset dir alone cannot tell a complete
+# cache from an empty one.
 TASK_CACHE = {
     "arc_easy": "allenai___ai2_arc/ARC-Easy",
     "arc_challenge": "allenai___ai2_arc/ARC-Challenge",
-    "hellaswag": "Rowan___hellaswag",
-    "winogrande": "allenai___winogrande",
-    "gsm8k": "openai___gsm8k",
+    "hellaswag": "Rowan___hellaswag/default",
+    "winogrande": "allenai___winogrande/winogrande_xl",
+    "gsm8k": "openai___gsm8k/main",
 }
 
 MIN_TOTAL_BYTES = 14 * 1024 ** 3      # a full 7.6B bf16 is 15.24 GB
@@ -113,7 +118,8 @@ def check_datasets(ck: Checklist) -> dict:
             ck.add(f"cache mapping for {task}", "skipped", "no mapping")
             continue
         d = root / rel
-        arrows = sorted(d.glob("*/*.arrow")) + sorted(d.glob("*.arrow"))
+        # version dir + hash dir before the files: rglob, not glob.
+        arrows = sorted(d.rglob("*.arrow"))
         has = d.is_dir() and bool(arrows)
         found[task] = {"dir": str(d), "arrows": [a.name for a in arrows]}
         ck.check(f"dataset cache for {task}", has,

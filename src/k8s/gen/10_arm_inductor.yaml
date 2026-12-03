@@ -25,7 +25,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: worker
-          image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v1
+          image: test-acr-business-registry.cn-shanghai.cr.aliyuncs.com/test-llm-compressor/repo-deploy:v2
           imagePullPolicy: IfNotPresent
           env:
             - name: MODE
@@ -33,7 +33,7 @@ spec:
             - name: OUT_DIR
               value: "/output"
             - name: RUN_TAG
-              value: "fusion-v1"
+              value: "fusion-v2"
             - name: ARM
               value: "inductor"
           resources:
